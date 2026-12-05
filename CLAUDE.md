@@ -771,7 +771,7 @@ Après un déploiement Cloudflare Pages, Safari peut servir l'ancien WASM. Hard 
 **À ne pas confondre** : la version du bundle iOS (`frontend/src-tauri/tauri.conf.json` + `Info.plist`) est distincte et se met à jour à la main au moment d'une soumission App Store (cf. « Version actuelle »).
 
 ## Version actuelle
-`1.6.0` — commitée le 2026-12-05, **pas encore poussée/déployée** (graphique kilométrique chartistry, widget compact, cartes cliquables). Dernière version déployée en production web : `1.5.23` (2026-12-05, correctif backend 500 création véhicule)
+`1.6.0` — déployé en production web (Cloudflare Pages + OVH VPS) le 2026-12-05 (graphique kilométrique chartistry, widget compact, cartes du tableau de bord cliquables, version affichée lue depuis `Cargo.toml`)
 iOS App Store : **1.5.22 publiée** (soumise et approuvée le 2026-09-22, tag `v1.5.22`), buildée sur le MacBook Pro réparé (macOS 15.7, Xcode 26.2). Version précédente publiée : 1.3.2 build 1 (2026-06-13).
 - **Signature impossible via SSH** : `codesign` échoue avec `errSecInternalComponent` dans une session SSH (isolation des Security Sessions macOS), même trousseau déverrouillé — toujours lancer `cargo tauri ios build` depuis une session graphique locale.
 - **Node.js** installé sans Homebrew dans `~/.local/node` : `export PATH=$HOME/.local/node/bin:$PATH` avant tout build (hook Tailwind de `Trunk.toml`).
