@@ -3,7 +3,8 @@ use crate::pages::mainpage::fetch_profile_flags;
 use leptos::*;
 use leptos_router::*;
 
-const APP_VERSION: &str = env!("APP_VERSION");
+// Version du workspace (Cargo.toml) — source unique, identique en local, en CI et dans le build iOS
+const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn percent_encode(s: &str) -> String {
     s.chars()

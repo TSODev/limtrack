@@ -52,7 +52,6 @@ limtrack/
 │       └── CLI.md             ← documentation complète de tous les utilitaires
 ├── frontend/src/
 │   ├── config.rs              ← API_BASE = "https://api.limtrack.app"
-│   ├── build.rs               ← lit git describe --tags → APP_VERSION (fallback CARGO_PKG_VERSION)
 │   ├── pages/
 │   │   ├── home.rs
 │   │   ├── login.rs
@@ -764,15 +763,12 @@ Après un déploiement Cloudflare Pages, Safari peut servir l'ancien WASM. Hard 
 - `RequestInit::method/headers/body` dépréciés → bénins, correction complexe, à faire lors d'une maj web-sys
 - `web_sys 0.3` — `set_headers()` attend `&JsValue` pas `&Headers`
 
-## Version automatique depuis les git tags
-`frontend/build.rs` exécute `git describe --tags --abbrev=0` à la compilation et expose la constante `APP_VERSION` dans le WASM via `env!("APP_VERSION")`. Fallback sur `CARGO_PKG_VERSION` si aucun tag n'existe. Se re-déclenche si `.git/HEAD` ou `.git/refs/tags` changent.
+## Version affichée dans l'app — `Cargo.toml` uniquement
+`about.rs` et `home.rs` affichent `const APP_VERSION: &str = env!("CARGO_PKG_VERSION")` — la version du workspace (`Cargo.toml` → `workspace.package.version`, héritée par `frontend` via `version.workspace = true`). Mettre à jour `Cargo.toml` suffit, pour le web comme pour iOS. `about.rs` l'affiche brute (`1.6.0`), `home.rs` préfixe `"v"`.
 
-```rust
-// Utilisation dans about.rs / home.rs
-const APP_VERSION: &str = env!("APP_VERSION");
-```
+**Ancien mécanisme supprimé (v1.6.0)** : un `frontend/build.rs` lisait `git describe --tags --abbrev=0` en priorité, avec repli sur `CARGO_PKG_VERSION`. En CI (clone superficiel, sans tags) le repli s'appliquait toujours → version correcte en prod. Mais **sur le Mac, les tags sont présents** (ils ne sont créés que pour les soumissions App Store, *après* la soumission) : tout build local — y compris le build iOS — affichait le dernier tag (`v1.5.22`) au lieu de la version en cours, et l'accueil affichait `vv1.5.22` (préfixe `v` ajouté à un tag qui en contenait déjà un). Les tags git restent des marqueurs de soumission, ils n'influencent plus la version affichée.
 
-**En production, c'est presque toujours le fallback `CARGO_PKG_VERSION` qui s'applique** : `deploy-frontend.yml` utilise `actions/checkout@v4` sans `fetch-depth`, donc un clone superficiel (profondeur 1, aucun tag récupéré) — `git describe` échoue systématiquement en CI. Les tags (`v1.3.2` etc.) ne sont créés que pour les soumissions App Store iOS, pas pour les déploiements web, donc ce fallback est en réalité la source pertinente pour la version affichée sur le web (`Cargo.toml` → `workspace.package.version`, à jour à chaque commit versionné). **Piège** : `CARGO_PKG_VERSION` ne contient jamais de préfixe `v` (contrairement à un tag `git describe`) — les endroits qui affichent `APP_VERSION` doivent préfixer `"v"` eux-mêmes s'ils veulent ce format (voir `home.rs`), `about.rs` l'affiche brut sans préfixe. Vérifié en confrontant le WASM réellement servi en prod (`strings frontend-*.wasm`) à cette hypothèse.
+**À ne pas confondre** : la version du bundle iOS (`frontend/src-tauri/tauri.conf.json` + `Info.plist`) est distincte et se met à jour à la main au moment d'une soumission App Store (cf. « Version actuelle »).
 
 ## Version actuelle
 `1.6.0` — commitée le 2026-12-05, **pas encore poussée/déployée** (graphique kilométrique chartistry, widget compact, cartes cliquables). Dernière version déployée en production web : `1.5.23` (2026-12-05, correctif backend 500 création véhicule)

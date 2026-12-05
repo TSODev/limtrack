@@ -1,6 +1,7 @@
 use leptos::*;
 
-const APP_VERSION: &str = env!("APP_VERSION");
+// Version du workspace (Cargo.toml) — source unique, identique en local, en CI et dans le build iOS
+const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[component]
 pub fn HomePage() -> impl IntoView {

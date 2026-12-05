@@ -32,6 +32,7 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Corrigé
 - **Trajectoire idéale du widget Kilométrage fausse pour un contrat LOA** — tracée jusqu'au `km_allowed` brut au lieu de `km_start + km_allowed` (valeur relative, cf. piège documenté dans `CLAUDE.md`) ; idem pour le badge « au-dessus / en dessous de la trajectoire idéale ». Ex. AR-001-AA : plafond affiché ~30 000 km au lieu de 42 000.
 - **Libellé du haut de l'ancien widget** — affichait l'étendue (max − min) au lieu du maximum.
+- **Version affichée (À propos, accueil) fausse sur tout build local** — `frontend/build.rs` prenait le dernier tag git (`v1.5.22`, tag de soumission iOS) en priorité sur `Cargo.toml` ; l'accueil affichait même `vv1.5.22`. Le web en production n'était pas touché (CI sans tags → repli sur `Cargo.toml`), mais le prochain build iOS l'aurait été. `build.rs` supprimé : la version vient désormais uniquement de `Cargo.toml` (`CARGO_PKG_VERSION`).
 
 ---
 
