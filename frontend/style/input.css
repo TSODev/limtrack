@@ -9,3 +9,24 @@
     --font-display: "Geist", sans-serif;
     /* ... toutes tes customisations */
 }
+/* Graphique kilométrage (leptos-chartistry) — pointillés ciblés par couleur de ligne,
+   chartistry n'exposant pas stroke-dasharray (cf. mileage_chart.rs) */
+.mileage-chart g[stroke="#9CA3AF"] path { stroke-dasharray: 6 4; }
+.mileage-chart g[stroke="#8B5CF6"] path { stroke-dasharray: 2 4; }
+/* chartistry force font-family="monospace" (attribut SVG, battu par toute règle CSS) et en
+   style inline sur l'infobulle (d'où !important) — on reprend la police de l'app */
+.mileage-chart svg, .mileage-chart svg * { font-family: var(--font-sans); }
+/* Le preflight Tailwind force `svg { display: block }` : le trait de couleur de l'infobulle
+   chartistry (un petit SVG prévu en ligne, devant le nom de la série) passait au-dessus du texte */
+.mileage-chart ._chartistry_snippet svg { display: inline-block; vertical-align: middle; }
+.mileage-chart ._chartistry_tooltip,
+.mileage-chart ._chartistry_tooltip td { font-family: var(--font-sans) !important; }
+.mileage-chart ._chartistry_tooltip { border-radius: 0.5rem; }
+/* Mobile : l'infobulle se place à gauche du doigt et sort de l'écran — on la centre au-dessus */
+@media (max-width: 640px) {
+    .mileage-chart ._chartistry_tooltip {
+        right: auto !important;
+        left: 50% !important;
+        transform: translate(-50%, calc(-100% - 24px)) !important;
+    }
+}

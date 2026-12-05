@@ -9,6 +9,7 @@ authors.workspace = true
 leptos = { version = "0.6", features = ["csr"] }        # CSR = Client Side Rendering
 leptos_router = { version = "0.6", features = ["csr"] }
 leptos_meta = { version = "0.6", features = ["csr"] }
+leptos-chartistry = "0.1"                               # Graphiques SVG réactifs (compatible Leptos 0.6)
 
 # Communication avec l'API Axum
 gloo-net = { version = "0.5", features = ["http"] }

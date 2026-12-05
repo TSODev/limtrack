@@ -22,6 +22,19 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.6.0] — 2026-12-05
+
+### Ajouté
+- **Graphique kilométrique interactif (onglet Kilométrage)** — relevés réels, trajectoire idéale du contrat actif et projection voyages inclus, avec axes gradués (km et dates en français), légende et infobulle au survol/toucher (valeurs des trois courbes à la date la plus proche). Axe des km calé sur les limites du contrat (km de début → plafond) ± 5 % du kilométrage autorisé, élargi si un dépassement est projeté. Bibliothèque `leptos-chartistry` 0.1.7 (SVG réactif, 100 % Rust), embarquée en copie locale dans `vendor/` (cf. `vendor/leptos-chartistry/VENDORED.md`). Coût : ~+110 Ko de WASM compressé (Brotli).
+- **Widget Kilométrage du tableau de bord refait** sur le même composant en version compacte : période du contrat actif, bornes km et dates de début/fin, légende, badge position vs trajectoire idéale — sans infobulle (la carte entière est cliquable). Remplace l'ancien SVG écrit à la main (étiré, épaisseur de trait variable selon la largeur).
+- **Cartes du tableau de bord cliquables** (Kilométrage, Contrats, Capacité kilométrique, Entretien) — un clic n'importe où sur la carte ouvre l'onglet correspondant (auparavant uniquement le titre). Les boutons « + LOA » / « + Assurance » du widget Contrats restent indépendants.
+
+### Corrigé
+- **Trajectoire idéale du widget Kilométrage fausse pour un contrat LOA** — tracée jusqu'au `km_allowed` brut au lieu de `km_start + km_allowed` (valeur relative, cf. piège documenté dans `CLAUDE.md`) ; idem pour le badge « au-dessus / en dessous de la trajectoire idéale ». Ex. AR-001-AA : plafond affiché ~30 000 km au lieu de 42 000.
+- **Libellé du haut de l'ancien widget** — affichait l'étendue (max − min) au lieu du maximum.
+
+---
+
 ## [1.5.23] — 2026-12-05
 
 ### Corrigé

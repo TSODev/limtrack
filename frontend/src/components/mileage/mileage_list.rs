@@ -1,5 +1,6 @@
 // src/components/mileage/mileage_list.rs
 use crate::api_client::{api_delete, api_get, api_post};
+use crate::components::mileage::mileage_chart::MileageChart;
 use crate::components::ui::{format_date_fr, format_km, get_token, input_class};
 use common::MileageLog;
 use leptos::*;
@@ -119,6 +120,8 @@ pub fn MileageList(vehicle_id: ReadSignal<Option<Uuid>>, can_edit: Memo<bool>) -
                                     <p class="text-xs text-gray-400 mt-1">"enregistrés"</p>
                                 </div>
                             </div>
+
+                            <MileageChart vehicle_id=vehicle_id entries=entries />
 
                             <div class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
                                 <div class="overflow-y-auto max-h-[280px]">

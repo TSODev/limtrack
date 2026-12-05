@@ -29,9 +29,10 @@ pub fn MaintenanceWidget(vehicle_id: ReadSignal<Option<Uuid>>, on_navigate: Call
     });
 
     view! {
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 md:p-6 flex flex-col gap-3 md:gap-4">
+        // Toute la carte navigue vers l'onglet ; le bouton du titre reste pour le clavier
+        // (son clic remonte jusqu'ici, d'où l'absence de on:click propre)
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 md:p-6 flex flex-col gap-3 md:gap-4 cursor-pointer hover:border-indigo-200 hover:shadow-md transition duration-150" on:click=move |_| on_navigate.call(())>
             <button
-                on:click=move |_| on_navigate.call(())
                 class="flex items-center gap-1 text-sm font-semibold text-gray-700 uppercase tracking-wide hover:text-indigo-600 transition-colors duration-150 text-left"
             >
                 "Entretien"

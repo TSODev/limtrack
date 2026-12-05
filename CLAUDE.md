@@ -77,8 +77,9 @@ limtrack/
 │       │   ├── contract_list.rs
 │       │   └── contract_widget.rs
 │       ├── mileage/
+│       │   ├── mileage_chart.rs       ← graphique leptos-chartistry (complet onglet + compact widget), load_chart_context
 │       │   ├── mileage_list.rs
-│       │   └── mileage_widget.rs      ← trajectoire idéale + overlay projection (usage-forecast)
+│       │   └── mileage_widget.rs      ← widget dashboard : compteur + MileageChartView compact + badge trajectoire
 │       ├── trips/
 │       │   ├── trip_list.rs           ← CRUD voyages + TripModal (récurrence)
 │       │   └── trip_widget.rs         ← widget dashboard "Capacité kilométrique" (jour/semaine/mois)
@@ -91,7 +92,8 @@ limtrack/
 │   ├── gen/apple/             ← Projet Xcode généré
 │   └── icons/                 ← Icônes toutes tailles
 ├── common/src/lib.rs
-├── Cargo.toml                 ← version = "1.5.23"
+├── Cargo.toml                 ← version = "1.6.0" + [patch.crates-io] → vendor/leptos-chartistry
+├── vendor/leptos-chartistry/  ← copie locale chartistry 0.1.7 (voir section "Graphique kilométrique")
 ├── docs/
 │   └── appstore-screenshots.md  ← guide screenshots App Store (credentials, checklist, tailles)
 ├── sql/
@@ -439,7 +441,7 @@ Combine `daily_rate = km_consumed / days_elapsed` (même formule que `estimate_l
 - Onglet "Voyages" dans `vehicle_dashboard.rs` (`DashboardTab::Trips`), `can_manage_trips` = owner|editor (comme `can_edit`, pas `can_manage_contracts` qui est owner-only)
 - `trip_list.rs` : CRUD + `TripModal` (récurrence avec champs conditionnels — jours de semaine si hebdo, jour du mois si mensuel). `Modal`/`Field`/`ModalActions` dupliqués localement (convention du projet — déjà dupliqués dans `contract_widget.rs`/`contract_list.rs`, pas de composants partagés)
 - `trip_widget.rs` : widget dashboard "Capacité kilométrique" — 3 tuiles (par jour / semaine / mois) + badge "Indisponible à partir du [date] (voyages inclus)" si applicable
-- `mileage_widget.rs` : trajectoire idéale prolongée jusqu'à `end_date` (au lieu de s'arrêter à aujourd'hui) + overlay pointillé violet de la projection avec voyages (`GET .../usage-forecast`)
+- `mileage_chart.rs` (onglet Kilométrage + widget compact) : trajectoire idéale prolongée jusqu'à `end_date` + projection avec voyages (`GET .../usage-forecast`) en pointillés violets — voir section "Graphique kilométrique"
 
 ## Carnet d'entretien
 
@@ -691,7 +693,33 @@ create_effect(move |_| {
 ```
 
 ## Navigation widgets → onglets
-`MileageWidget`, `ContractsWidget`, `TripsWidget` et `MaintenanceWidget` reçoivent une prop `on_navigate: Callback<()>` passée depuis `vehicle_dashboard.rs`. Clic sur le titre → `set_tab.set(DashboardTab::Kilometrage / Contracts / Trips / Maintenance)`.
+`MileageWidget`, `ContractsWidget`, `TripsWidget` et `MaintenanceWidget` reçoivent une prop `on_navigate: Callback<()>` passée depuis `vehicle_dashboard.rs` → `set_tab.set(DashboardTab::Kilometrage / Contracts / Trips / Maintenance)`.
+
+**Carte entière cliquable (v1.6.0)** : le `on:click` est sur le `<div>` racine de la carte (`cursor-pointer` + hover), plus sur le bouton du titre — ce dernier reste un vrai `<button>` pour le clavier (Entrée déclenche un clic qui **remonte** jusqu'à la carte), sans `on:click` propre pour éviter une double navigation. **Tout bouton d'action ajouté dans une carte doit faire `ev.stop_propagation()`** (cf. « + LOA » / « + Assurance » dans `contract_widget.rs`), sinon il change d'onglet en plus de son action — la délégation d'événements de Leptos 0.6 respecte bien `stop_propagation` (vérifié). Les modaux (`LoaModal`, `InsuranceModal`) sont rendus **à côté** de la carte dans le DOM, pas dedans : leurs clics ne remontent pas jusqu'à elle — à préserver si un modal est déplacé.
+
+## Graphique kilométrique — `leptos-chartistry` (v1.6.0)
+
+`components/mileage/mileage_chart.rs` — un seul calcul, deux rendus :
+- `load_chart_context(id)` : contrats LOA/assurance + `usage-forecast` → `ChartContext { contract: Option<ActiveContract>, forecast }`. **`ActiveContract.km_end` est déjà absolu** (`km_start + km_allowed` / `+ km_annual_limit`) — c'est le seul endroit où cette conversion doit être faite (l'ancien widget s'était trompé, cf. CHANGELOG 1.6.0). LOA actif prioritaire, sinon assurance.
+- `MileageChart` (onglet Kilométrage) : charge le contexte puis `MileageChartView` complet (axes, infobulle).
+- `MileageChartView { compact: true }` (widget dashboard) : période du contrat actif, pas d'axes chartistry ni d'infobulle (la carte est cliquable : un toucher afficherait l'infobulle **et** changerait d'onglet), bornes km/dates/légende en HTML.
+- `build_rows` fusionne les trois séries sur des dates communes : chartistry **coupe une ligne sur un `NaN`**, donc chaque série est interpolée linéairement sur toutes les dates de son domaine, `NaN` en dehors.
+
+### Copie locale (`vendor/leptos-chartistry`)
+0.1.7 = dernière version Leptos 0.6, mais elle dépend de `leptos-use` 0.12 qui fige `wasm-bindgen = "=0.2.93"` (projet en 0.2.121) → conflit insoluble. Copie identique avec `leptos-use` passé en 0.13 (Leptos 0.6, versions non figées), branchée via `[patch.crates-io]` dans le `Cargo.toml` racine. Sans le patch, Cargo retombe silencieusement sur chartistry 0.1.6 / `leptos-use` 0.10, qui ne compile pas (`__Nonexhaustive` absent de web-sys récent). Détails : `vendor/leptos-chartistry/VENDORED.md`. À supprimer au passage à Leptos 0.7 (chartistry 0.2). Le Dockerfile backend (`COPY . .`) et le checkout CI frontend incluent bien `vendor/`.
+
+### Pièges de rendu (tous corrigés en CSS dans `style/input.css`, sous `.mileage-chart`)
+- **Pointillés** : chartistry n'expose pas `stroke-dasharray` mais pose `stroke="#RRGGBB"` (hex **majuscule**) sur le `<g>` de chaque ligne → règles CSS ciblant ces couleurs (`g[stroke="#9CA3AF"] path`). **Changer une couleur de série = changer aussi le sélecteur CSS.**
+- **Police** : chartistry force `font-family="monospace"` (attribut SVG + style inline sur l'infobulle) → règles `font-family: var(--font-sans)` (+ `!important` pour l'infobulle). `inherit` ne suffit pas (hérite du `<g>` monospace).
+- **Preflight Tailwind `svg { display: block }`** : casse tout petit SVG prévu en ligne — le trait de couleur de l'infobulle passait au-dessus du nom. Même cause que la légende chartistry rognée en bas (2 lignes dans une zone d'1) — la légende chartistry n'est d'ailleurs plus utilisée du tout : remplacée par `ChartLegend` (HTML, `flex-wrap`), la zone chartistry étant limitée à la largeur du tracé et tronquée à droite sur mobile.
+- **Infobulle sur mobile** : placée à gauche du doigt (seul placement proposé), sortait de l'écran → centrée au-dessus sous 640px (`!important` sur son style inline).
+
+### Graduations
+- **Axe km** : `AlignedFloats` répartit ses graduations **uniformément entre min et max Y sans arrondir** → `nice_y_range` fournit des bornes telles que le pas tombe juste (min arrondi à l'ordre de grandeur, pas arrondi au demi-ordre supérieur, ex. 4 000 / 4 500). Le **nombre** de graduations n'est pas choisi : chartistry le déduit de la hauteur dispo / hauteur de ligne → `Y_TICKS` (10) est **mesuré** pour `CHART_HEIGHT` 280px, `font_height` 12 et le padding actuels — à remesurer si l'un change (sinon libellés non ronds type 14 375).
+- **Axe dates** : graduations **mensuelles uniquement** (`Timestamps::from_period(Period::Month)`, janvier affiché comme l'année). Avec `[Month, Year]`, chartistry place les débuts d'année puis un mois sur N → espacement irrégulier si N ne divise pas 12, chevauchements (ex. « nov. 25 » / « 2026 ») car son contrôle d'espace suppose un pas régulier. `font_width` = 6 (largeur estimée par caractère, chartistry compte les **octets** — `é` = 2).
+
+### Build local
+**Le hook Tailwind de `Trunk.toml` a un build de retard** : Trunk copie `style/output.css` pendant que le hook le régénère → le CSS embarqué est celui du build précédent. Après une modif de `style/input.css`, lancer `npx @tailwindcss/cli -i style/input.css -o style/output.css` **avant** `trunk build`, et committer `style/output.css` à jour (sinon la CI peut embarquer l'ancien).
 
 ## Client HTTP partagé — `api_client.rs`
 `frontend/src/api_client.rs` centralise tous les appels réseau du frontend. Ne jamais réécrire de helper HTTP local dans un composant — utiliser ces fonctions :
@@ -747,7 +775,7 @@ const APP_VERSION: &str = env!("APP_VERSION");
 **En production, c'est presque toujours le fallback `CARGO_PKG_VERSION` qui s'applique** : `deploy-frontend.yml` utilise `actions/checkout@v4` sans `fetch-depth`, donc un clone superficiel (profondeur 1, aucun tag récupéré) — `git describe` échoue systématiquement en CI. Les tags (`v1.3.2` etc.) ne sont créés que pour les soumissions App Store iOS, pas pour les déploiements web, donc ce fallback est en réalité la source pertinente pour la version affichée sur le web (`Cargo.toml` → `workspace.package.version`, à jour à chaque commit versionné). **Piège** : `CARGO_PKG_VERSION` ne contient jamais de préfixe `v` (contrairement à un tag `git describe`) — les endroits qui affichent `APP_VERSION` doivent préfixer `"v"` eux-mêmes s'ils veulent ce format (voir `home.rs`), `about.rs` l'affiche brut sans préfixe. Vérifié en confrontant le WASM réellement servi en prod (`strings frontend-*.wasm`) à cette hypothèse.
 
 ## Version actuelle
-`1.5.23` — déployé en production web (Cloudflare Pages + OVH VPS) le 2026-12-05 (correctif backend : 500 à la création d'un véhicule)
+`1.6.0` — commitée le 2026-12-05, **pas encore poussée/déployée** (graphique kilométrique chartistry, widget compact, cartes cliquables). Dernière version déployée en production web : `1.5.23` (2026-12-05, correctif backend 500 création véhicule)
 iOS App Store : **1.5.22 publiée** (soumise et approuvée le 2026-09-22, tag `v1.5.22`), buildée sur le MacBook Pro réparé (macOS 15.7, Xcode 26.2). Version précédente publiée : 1.3.2 build 1 (2026-06-13).
 - **Signature impossible via SSH** : `codesign` échoue avec `errSecInternalComponent` dans une session SSH (isolation des Security Sessions macOS), même trousseau déverrouillé — toujours lancer `cargo tauri ios build` depuis une session graphique locale.
 - **Node.js** installé sans Homebrew dans `~/.local/node` : `export PATH=$HOME/.local/node/bin:$PATH` avant tout build (hook Tailwind de `Trunk.toml`).

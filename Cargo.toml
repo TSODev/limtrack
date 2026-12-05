@@ -3,7 +3,7 @@ resolver = "2"
 members = ["backend", "frontend", "common", "frontend/src-tauri"]
 
 [workspace.package]
-version = "1.5.23"
+version = "1.6.0"
 edition = "2021"
 authors = ["thierry.soulie@tsodev.fr"]
 repository = "https://github.com/TSODev/limtrack"
@@ -47,3 +47,9 @@ leptos_router = { version = "0.6", features = ["nightly"] }
 
 # --- Shared ---
 common = { path = "./common" }
+
+# leptos-chartistry 0.1.7 (dernière version Leptos 0.6) dépend de leptos-use 0.12, qui fige
+# wasm-bindgen =0.2.93 / web-sys =0.3.70 — incompatible avec le reste du projet. Copie locale
+# identique, seule la dépendance leptos-use est passée en 0.13 (Leptos 0.6, versions non figées).
+[patch.crates-io]
+leptos-chartistry = { path = "vendor/leptos-chartistry" }

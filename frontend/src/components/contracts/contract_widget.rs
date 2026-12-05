@@ -70,10 +70,11 @@ pub fn ContractsWidget(
     };
 
     view! {
-        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 flex flex-col gap-4">
+        // Toute la carte navigue vers l'onglet ; le bouton du titre reste pour le clavier
+        // (son clic remonte jusqu'ici, d'où l'absence de on:click propre)
+        <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-6 flex flex-col gap-4 cursor-pointer hover:border-indigo-200 hover:shadow-md transition duration-150" on:click=move |_| on_navigate.call(())>
             <div class="flex items-center justify-between">
                 <button
-                    on:click=move |_| on_navigate.call(())
                     class="flex items-center gap-1 text-sm font-semibold text-gray-700 uppercase tracking-wide hover:text-indigo-600 transition-colors duration-150 text-left"
                 >
                     "Contrats actifs"
@@ -81,17 +82,18 @@ pub fn ContractsWidget(
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                     </svg>
                 </button>
-                // Boutons visibles uniquement pour owner
+                // Boutons visibles uniquement pour owner — stop_propagation : la carte entière
+                // navigue vers l'onglet Contrats au clic, ils ne doivent pas la déclencher
                 <Show when=move || can_manage_contracts.get() fallback=|| ()>
                     <div class="flex gap-2">
                         <button
-                            on:click=move |_| set_show_loa_modal.set(true)
+                            on:click=move |ev| { ev.stop_propagation(); set_show_loa_modal.set(true); }
                             class="text-xs px-3 py-1.5 rounded-lg border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition duration-150"
                         >
                             "+ LOA"
                         </button>
                         <button
-                            on:click=move |_| set_show_insurance_modal.set(true)
+                            on:click=move |ev| { ev.stop_propagation(); set_show_insurance_modal.set(true); }
                             class="text-xs px-3 py-1.5 rounded-lg border border-indigo-200 text-indigo-600 hover:bg-indigo-50 transition duration-150"
                         >
                             "+ Assurance"
