@@ -22,6 +22,14 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.6.1] — 2026-12-05
+
+### Modifié
+- **Graphique kilométrique plus lisible, surtout sur mobile** (retour de test Samsung Internet) — unité « km » affichée une seule fois au-dessus de l'axe, graduations sans unité (« 46 000 ») et compactes sous 640px (« 46k ») : la zone de tracé passe de 212 à 268px de large à 390px (+26 %), de 182 à 238px à 360px (+31 %). L'infobulle garde les valeurs complètes. Marge intérieure de la carte réduite sur mobile (16 → 12px).
+- **Lignes de séparation discrètes** — points espacés en gris moyen semi-transparent (au lieu de lignes pleines), axe du bas et libellés assortis, trait vertical de l'axe Y supprimé. Compromis clair/sombre : reste discret quand le navigateur assombrit la page (mode sombre Samsung Internet / Chrome Android — l'app n'a pas de thème sombre propre).
+
+---
+
 ## [1.6.0] — 2026-12-05
 
 ### Ajouté

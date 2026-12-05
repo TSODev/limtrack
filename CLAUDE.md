@@ -91,7 +91,7 @@ limtrack/
 │   ├── gen/apple/             ← Projet Xcode généré
 │   └── icons/                 ← Icônes toutes tailles
 ├── common/src/lib.rs
-├── Cargo.toml                 ← version = "1.6.0" + [patch.crates-io] → vendor/leptos-chartistry
+├── Cargo.toml                 ← version = "1.6.1" + [patch.crates-io] → vendor/leptos-chartistry
 ├── vendor/leptos-chartistry/  ← copie locale chartistry 0.1.7 (voir section "Graphique kilométrique")
 ├── docs/
 │   └── appstore-screenshots.md  ← guide screenshots App Store (credentials, checklist, tailles)
@@ -712,6 +712,8 @@ create_effect(move |_| {
 - **Police** : chartistry force `font-family="monospace"` (attribut SVG + style inline sur l'infobulle) → règles `font-family: var(--font-sans)` (+ `!important` pour l'infobulle). `inherit` ne suffit pas (hérite du `<g>` monospace).
 - **Preflight Tailwind `svg { display: block }`** : casse tout petit SVG prévu en ligne — le trait de couleur de l'infobulle passait au-dessus du nom. Même cause que la légende chartistry rognée en bas (2 lignes dans une zone d'1) — la légende chartistry n'est d'ailleurs plus utilisée du tout : remplacée par `ChartLegend` (HTML, `flex-wrap`), la zone chartistry étant limitée à la largeur du tracé et tronquée à droite sur mobile.
 - **Infobulle sur mobile** : placée à gauche du doigt (seul placement proposé), sortait de l'écran → centrée au-dessus sous 640px (`!important` sur son style inline).
+- **Lignes de séparation / couleurs neutres (v1.6.1)** : gris moyen `#6B7280` **semi-transparent** (`stroke-opacity`) plutôt qu'un gris clair en dur — l'app n'a pas de thème sombre, mais Samsung Internet / Chrome Android peuvent assombrir la page d'office ; un gris clair fixe y deviendrait un trait vif. Points espacés = `stroke-dasharray: 0 6` + `stroke-linecap: round`.
+- **Axe km compact (v1.6.1)** : `format_axis_km` — sans unité (« km » en HTML au-dessus, `mb-3` car le libellé du haut déborde au-dessus du SVG), « 46k » sous 640px (largeur lue à chaque appel, chartistry regénère les graduations au redimensionnement). La largeur réservée à gauche = libellé le plus long, d'où le gain de place.
 
 ### Graduations
 - **Axe km** : `AlignedFloats` répartit ses graduations **uniformément entre min et max Y sans arrondir** → `nice_y_range` fournit des bornes telles que le pas tombe juste (min arrondi à l'ordre de grandeur, pas arrondi au demi-ordre supérieur, ex. 4 000 / 4 500). Le **nombre** de graduations n'est pas choisi : chartistry le déduit de la hauteur dispo / hauteur de ligne → `Y_TICKS` (10) est **mesuré** pour `CHART_HEIGHT` 280px, `font_height` 12 et le padding actuels — à remesurer si l'un change (sinon libellés non ronds type 14 375).
@@ -771,7 +773,7 @@ Après un déploiement Cloudflare Pages, Safari peut servir l'ancien WASM. Hard 
 **À ne pas confondre** : la version du bundle iOS (`frontend/src-tauri/tauri.conf.json` + `Info.plist`) est distincte et se met à jour à la main au moment d'une soumission App Store (cf. « Version actuelle »).
 
 ## Version actuelle
-`1.6.0` — déployé en production web (Cloudflare Pages + OVH VPS) le 2026-12-05 (graphique kilométrique chartistry, widget compact, cartes du tableau de bord cliquables, version affichée lue depuis `Cargo.toml`)
+`1.6.1` — déployé en production web (Cloudflare Pages + OVH VPS) le 2026-12-05 (graphique kilométrique : axe Y compact, séparations en points discrets). 1.6.0 le même jour : graphique chartistry, widget compact, cartes du tableau de bord cliquables, version affichée lue depuis `Cargo.toml`
 iOS App Store : **1.5.22 publiée** (soumise et approuvée le 2026-09-22, tag `v1.5.22`), buildée sur le MacBook Pro réparé (macOS 15.7, Xcode 26.2). Version précédente publiée : 1.3.2 build 1 (2026-06-13).
 - **Signature impossible via SSH** : `codesign` échoue avec `errSecInternalComponent` dans une session SSH (isolation des Security Sessions macOS), même trousseau déverrouillé — toujours lancer `cargo tauri ios build` depuis une session graphique locale.
 - **Node.js** installé sans Homebrew dans `~/.local/node` : `export PATH=$HOME/.local/node/bin:$PATH` avant tout build (hook Tailwind de `Trunk.toml`).

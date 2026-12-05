@@ -22,6 +22,19 @@
 .mileage-chart ._chartistry_tooltip,
 .mileage-chart ._chartistry_tooltip td { font-family: var(--font-sans) !important; }
 .mileage-chart ._chartistry_tooltip { border-radius: 0.5rem; }
+/* Lignes de séparation horizontales en points espacés (trait de longueur 0 + bouts ronds) et
+   gris moyen semi-transparent plutôt qu'un gris clair en dur : discret sur fond blanc, et reste
+   discret si le navigateur assombrit la page (mode sombre Samsung Internet / Chrome Android —
+   l'app n'a pas de thème sombre propre). Idem pour l'axe du bas et les libellés. */
+.mileage-chart ._chartistry_grid_line_y {
+    stroke: #6B7280 !important;
+    stroke-opacity: 0.35;
+    stroke-width: 1.5px;
+    stroke-dasharray: 0 6;
+    stroke-linecap: round;
+}
+.mileage-chart ._chartistry_axis_marker { stroke: #6B7280; stroke-opacity: 0.3; }
+.mileage-chart ._chartistry_tick_label { fill: #6B7280; }
 /* Mobile : l'infobulle se place à gauche du doigt et sort de l'écran — on la centre au-dessus */
 @media (max-width: 640px) {
     .mileage-chart ._chartistry_tooltip {

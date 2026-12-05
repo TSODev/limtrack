@@ -162,6 +162,33 @@ fn nice_y_range(rows: &[Row], contract: Option<ActiveContract>) -> (f64, f64) {
 // d'année puis intercale un mois sur N — si N ne divise pas 12, deux libellés peuvent tomber à
 // 2 mois d'écart (ex. "nov. 25" / "2026") et se chevaucher, son calcul d'espace supposant un pas
 // régulier. Un seul période = échantillonnage régulier ; janvier affiche l'année à la place.
+/// Sous cette largeur d'écran, graduations km compactes ("46k") — même seuil que l'infobulle
+/// recentrée (style/input.css, 640px = breakpoint `sm` Tailwind).
+const COMPACT_AXIS_MAX_WIDTH: f64 = 640.0;
+
+/// Graduation de l'axe km, sans unité (affichée une seule fois au-dessus de l'axe) : chartistry
+/// réserve à gauche la largeur du libellé le plus long — "46 000 km" mangeait ~120px sur mobile.
+/// Largeur d'écran lue à chaque appel : chartistry regénère les graduations au redimensionnement.
+fn format_axis_km(km: f64) -> String {
+    if km.is_nan() {
+        return "—".to_string();
+    }
+    let narrow = web_sys::window()
+        .and_then(|w| w.inner_width().ok())
+        .and_then(|w| w.as_f64())
+        .is_some_and(|w| w < COMPACT_AXIS_MAX_WIDTH);
+    if !narrow {
+        // format_km sans le suffixe " km"
+        return format_km(km.round() as i32).trim_end_matches(" km").to_string();
+    }
+    let thousands = km / 1000.0;
+    if (thousands - thousands.round()).abs() < 0.05 {
+        format!("{}k", thousands.round() as i64)
+    } else {
+        format!("{:.1}k", thousands).replace('.', ",")
+    }
+}
+
 fn format_axis_date(_: Period, dt: &DateTime<Utc>) -> String {
     if dt.month() == 1 {
         dt.year().to_string()
@@ -226,7 +253,7 @@ pub fn MileageChart(vehicle_id: ReadSignal<Option<Uuid>>, entries: ReadSignal<Ve
 
     view! {
         <Show when=has_points fallback=|| ()>
-            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 md:p-6">
+            <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-3 md:p-6">
                 <MileageChartView entries=entries.into() context=ctx.into() />
             </div>
         </Show>
@@ -295,21 +322,23 @@ pub fn MileageChartView(
         TickLabels::aligned_floats()
             .with_format(|v: &f64, _| if v.is_nan() { "—".to_string() } else { format_km(v.round() as i32) })
     };
+    let axis_km_labels = || TickLabels::aligned_floats().with_format(|v: &f64, _| format_axis_km(*v));
 
     view! {
         <div class="mileage-chart">
+            // mb-3 : le libellé de la graduation du haut est centré sur le bord du SVG et déborde au-dessus
+            <p class="text-xs text-gray-400 mb-3">"km"</p>
             {move || view! {
                 <Chart
                     aspect_ratio=AspectRatio::from_env_width(CHART_HEIGHT)
                     font_height=12.0
                     font_width=6.0 // largeur moyenne de la police de l'app à 12px (chartistry compte les octets, marge incluse)
                     padding=Padding::sides(4.0, 24.0, 8.0, 4.0) // droite : dernier libellé de date centré sur le bord
-                    left=km_labels()
+                    left=axis_km_labels()
                     bottom=TickLabels::from_generator(
                         Timestamps::from_period(Period::Month).with_format(format_axis_date),
                     )
                     inner=[
-                        AxisMarker::left_edge().into_inner(),
                         AxisMarker::bottom_edge().into_inner(),
                         YGridLine::default().into_inner(),
                         XGuideLine::over_data().into_inner(),

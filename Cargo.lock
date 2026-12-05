@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "backend"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "axum",
  "bcrypt",
@@ -794,7 +794,7 @@ dependencies = [
 
 [[package]]
 name = "common"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "chrono",
  "serde",
@@ -1660,7 +1660,7 @@ dependencies = [
 
 [[package]]
 name = "frontend"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "chrono",
  "common",

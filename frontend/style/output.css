@@ -1900,6 +1900,20 @@
 .mileage-chart ._chartistry_tooltip {
   border-radius: 0.5rem;
 }
+.mileage-chart ._chartistry_grid_line_y {
+  stroke: #6B7280 !important;
+  stroke-opacity: 0.35;
+  stroke-width: 1.5px;
+  stroke-dasharray: 0 6;
+  stroke-linecap: round;
+}
+.mileage-chart ._chartistry_axis_marker {
+  stroke: #6B7280;
+  stroke-opacity: 0.3;
+}
+.mileage-chart ._chartistry_tick_label {
+  fill: #6B7280;
+}
 @media (max-width: 640px) {
   .mileage-chart ._chartistry_tooltip {
     right: auto !important;
