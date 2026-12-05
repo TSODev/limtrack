@@ -8,9 +8,6 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [Unreleased]
 
-### Corrigé
-- **Erreur 500 à la création d'un véhicule** (2026-12-05, commit `da15293`, backend uniquement, web et iOS concernés) — le trigger `trg_auto_grant_owner` (migration 022) insère déjà l'accès `owner` dans `vehicle_access` au sein de la même transaction ; l'insert explicite de `create_vehicle`, dépourvu de `ON CONFLICT`, violait la clé unique `(vehicle_id, user_id)` → rollback complet, véhicule non créé. Ajout de `ON CONFLICT (vehicle_id, user_id) DO NOTHING` et journalisation de l'erreur SQL (auparavant ignorée silencieusement). Aucune évolution de l'app iOS nécessaire (contrat d'API inchangé).
-
 ### Supprimé
 - **Infisical** : intégration retirée — `secrets.rs` réduit à `dotenvy::dotenv()`. Les secrets sont désormais gérés exclusivement via `.env` (VPS OVH : `/opt/limtrack/.env`, dev local : `.env` racine). Railway étant résilié, `INFISICAL_TOKEN` n'était plus injecté nulle part.
 
@@ -22,6 +19,13 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Données de démo
 - **`seed_appstore_review.sql` mis à jour et complété** (2026-09-16) — dates rafraîchies (décalage uniforme +105j pour préserver tous les scénarios relatifs : LOA "expire dans 28 jours", véhicule expiré, etc.) ; ajout de voyages planifiés et d'un carnet d'entretien complet (3 statuts prevu/devis/realise) sur le véhicule vitrine AR-001-AA. Un bug corrigé au passage : `contracts_insurance.km_start` d'AR-001-AA (20 000) était très inférieur au kilométrage réel à la date de début du contrat (~27 800), gonflant artificiellement la consommation annuelle apparente et déclenchant un faux `overage_risk`. Revérifié de bout en bout via l'API (contrats, `maintenance-status`, `usage-forecast`, `trips`) après correctif. Le script insère désormais aussi explicitement les accès `owner` (ceinture et bretelles avec le trigger de la migration 022, nécessaire pour tout environnement sans ce trigger).
+
+---
+
+## [1.5.23] — 2026-12-05
+
+### Corrigé
+- **Erreur 500 à la création d'un véhicule** (commit `da15293`, backend uniquement, web et iOS concernés) — le trigger `trg_auto_grant_owner` (migration 022) insère déjà l'accès `owner` dans `vehicle_access` au sein de la même transaction ; l'insert explicite de `create_vehicle`, dépourvu de `ON CONFLICT`, violait la clé unique `(vehicle_id, user_id)` → rollback complet, véhicule non créé. Ajout de `ON CONFLICT (vehicle_id, user_id) DO NOTHING` et journalisation de l'erreur SQL (auparavant ignorée silencieusement). Aucune évolution de l'app iOS nécessaire (contrat d'API inchangé).
 
 ---
 
