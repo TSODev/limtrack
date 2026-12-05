@@ -264,15 +264,18 @@ pub async fn create_vehicle(
         Err(_) => return err(StatusCode::INTERNAL_SERVER_ERROR, "erreur base de données").into_response(),
     };
 
-    if sqlx::query!(
-        "INSERT INTO public.vehicle_access (vehicle_id, user_id, role) VALUES ($1, $2, 'owner')",
+    // ON CONFLICT : le trigger trg_auto_grant_owner (migration 022) a déjà inséré cette ligne
+    // dans la même transaction — sans cette clause, violation d'unicité → 500.
+    if let Err(e) = sqlx::query!(
+        "INSERT INTO public.vehicle_access (vehicle_id, user_id, role) VALUES ($1, $2, 'owner')
+         ON CONFLICT (vehicle_id, user_id) DO NOTHING",
         vehicle.id,
         user_id,
     )
     .execute(&mut *tx)
     .await
-    .is_err()
     {
+        tracing::error!("create_vehicle: insert vehicle_access: {e}");
         return err(StatusCode::INTERNAL_SERVER_ERROR, "erreur base de données").into_response();
     }
 
