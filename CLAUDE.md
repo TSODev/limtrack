@@ -774,7 +774,7 @@ Après un déploiement Cloudflare Pages, Safari peut servir l'ancien WASM. Hard 
 
 ## Version actuelle
 `1.6.1` — déployé en production web (Cloudflare Pages + OVH VPS) le 2026-12-05 (graphique kilométrique : axe Y compact, séparations en points discrets). 1.6.0 le même jour : graphique chartistry, widget compact, cartes du tableau de bord cliquables, version affichée lue depuis `Cargo.toml`
-iOS App Store : **1.6.1 soumise le 2026-12-06, en attente de vérification** (build 1.6.1, iOS 15.0 minimum) — poser le tag `v1.6.1` après approbation. Dernière version publiée : **1.5.22** (soumise et approuvée le 2026-09-22, tag `v1.5.22`), buildée sur le MacBook Pro réparé (macOS 15.7, Xcode 26.2). Précédente : 1.3.2 build 1 (2026-06-13).
+iOS App Store : **1.6.1 soumise et approuvée le 2026-12-06** (build 1.6.1, iOS 15.0 minimum, tag `v1.6.1`) — dernière version publiée. Précédente : **1.5.22** (approuvée le 2026-09-22, tag `v1.5.22`), buildée sur le MacBook Pro réparé (macOS 15.7, Xcode 26.2). Avant : 1.3.2 build 1 (2026-06-13).
 - **Signature impossible via SSH** : `codesign` échoue avec `errSecInternalComponent` dans une session SSH (isolation des Security Sessions macOS), même trousseau déverrouillé — toujours lancer `cargo tauri ios build` depuis une session graphique locale.
 - **Node.js** installé sans Homebrew dans `~/.local/node` : `export PATH=$HOME/.local/node/bin:$PATH` avant tout build (hook Tailwind de `Trunk.toml`).
 - **Numéro de build** : Tauri écrase `CFBundleVersion` avec la version de l'app (1.5.22), pas la valeur de `project.yml` — un re-upload de la même version nécessite un numéro de build distinct.
