@@ -627,7 +627,7 @@ cargo tauri ios build
 - **iOS 26 (beta)** : crashe le WKWebView/WASM — utiliser iOS 18.1 pour les simulateurs
 - **Icônes sans alpha** : App Store Connect rejette les PNG avec canal alpha. Supprimer via conversion JPEG intermédiaire : `sips -s format jpeg icon.png --out /tmp/t.jpg && sips -s format png /tmp/t.jpg --out icon_flat.png`
 - **Régénérer les icônes** : `cargo tauri icon /chemin/icone-1024x1024.png`
-- **Chiffrement** : `ITSAppUsesNonExemptEncryption = false` dans `project.yml` → Info.plist — exempte de documentation ANSSI (France) et EAR (USA)
+- **Chiffrement** : `ITSAppUsesNonExemptEncryption = false` — exempte de documentation ANSSI (France) et EAR (USA). Déclaré dans `frontend/src-tauri/Info.ios.plist` (Tauri le fusionne dans l'`Info.plist` généré) **et** directement dans `gen/apple/app_iOS/Info.plist`. Ne plus compter sur `project.yml` : la clé y avait été ajoutée pour la 1.1.0, puis s'est perdue à une régénération du fichier, si bien que le build 1.6.1 est parti sans elle et qu'App Store Connect a bloqué la soumission (« Les attestations pour l'exportation de ce build sont manquantes »). Si ça se reproduit, répondre « Aucun des algorithmes mentionnés ci-dessus » dans App Store Connect (l'app n'utilise que le HTTPS d'iOS). Vérifier avant l'envoi : `unzip -p LimTrack.ipa 'Payload/*.app/Info.plist' | plutil -p - | grep ITSApp`.
 
 ## Déploiement backend — point important
 Le build Docker utilise `SQLX_OFFLINE=true`. Après toute modification de requête SQL dans le backend, il faut regénérer le cache SQLx avant de pousser :
