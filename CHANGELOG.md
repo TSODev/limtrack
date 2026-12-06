@@ -22,6 +22,22 @@ Format basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.6.1] iOS — Approuvée sur l'App Store le 2026-12-06 (build 1.6.1)
+
+Soumise et approuvée le 2026-12-06 (tag `v1.6.1`, release GitHub « LimTrack 1.6.1 — Publication App Store iOS »). Première version iOS depuis la 1.5.22 : elle contient toutes les évolutions web de [1.5.23] à [1.6.1] ci-dessous (graphique kilométrique interactif, widget compact, cartes du tableau de bord cliquables, correctifs).
+
+### Modifié
+- **iOS 15.0 minimum** (auparavant 14.0) — `tauri.conf.json` (`bundle.iOS.minimumSystemVersion`), `project.yml`, `project.pbxproj`. Anticipe l'obligation iOS 15 annoncée par Transporter (avertissement 90068) pour le printemps 2027.
+- **Version du bundle iOS 1.5.22 → 1.6.1** (`tauri.conf.json`, `Info.plist`).
+
+### Corrigé
+- **Déclaration de chiffrement manquante dans le build** — `ITSAppUsesNonExemptEncryption = false` s'était perdue lors d'une régénération de `project.yml`, et App Store Connect a bloqué la soumission (« Les attestations pour l'exportation de ce build sont manquantes »). La clé est désormais déclarée dans `frontend/src-tauri/Info.ios.plist`, que Tauri fusionne dans l'`Info.plist` généré, et directement dans `gen/apple/app_iOS/Info.plist`.
+
+### Données de démo
+- **`seed_appstore_review.sql` rafraîchi** pour le compte de review `apple.reviewer` (dates décalées uniformément de +81 jours, `REFERENCE_TODAY` 2026-09-16 → 2026-12-06, scénarios relatifs préservés).
+
+---
+
 ## [1.6.1] — 2026-12-05
 
 ### Modifié
