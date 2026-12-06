@@ -774,10 +774,12 @@ Après un déploiement Cloudflare Pages, Safari peut servir l'ancien WASM. Hard 
 
 ## Version actuelle
 `1.6.1` — déployé en production web (Cloudflare Pages + OVH VPS) le 2026-12-05 (graphique kilométrique : axe Y compact, séparations en points discrets). 1.6.0 le même jour : graphique chartistry, widget compact, cartes du tableau de bord cliquables, version affichée lue depuis `Cargo.toml`
-iOS App Store : **1.5.22 publiée** (soumise et approuvée le 2026-09-22, tag `v1.5.22`), buildée sur le MacBook Pro réparé (macOS 15.7, Xcode 26.2). Version précédente publiée : 1.3.2 build 1 (2026-06-13).
+iOS App Store : **1.6.1 soumise le 2026-12-06, en attente de vérification** (build 1.6.1, iOS 15.0 minimum) — poser le tag `v1.6.1` après approbation. Dernière version publiée : **1.5.22** (soumise et approuvée le 2026-09-22, tag `v1.5.22`), buildée sur le MacBook Pro réparé (macOS 15.7, Xcode 26.2). Précédente : 1.3.2 build 1 (2026-06-13).
 - **Signature impossible via SSH** : `codesign` échoue avec `errSecInternalComponent` dans une session SSH (isolation des Security Sessions macOS), même trousseau déverrouillé — toujours lancer `cargo tauri ios build` depuis une session graphique locale.
 - **Node.js** installé sans Homebrew dans `~/.local/node` : `export PATH=$HOME/.local/node/bin:$PATH` avant tout build (hook Tailwind de `Trunk.toml`).
 - **Numéro de build** : Tauri écrase `CFBundleVersion` avec la version de l'app (1.5.22), pas la valeur de `project.yml` — un re-upload de la même version nécessite un numéro de build distinct.
-- **Deployment target** : passé de 14.0 à 15.0 après la soumission 1.5.22 (avertissement Transporter 90068 : iOS 15 minimum obligatoire au printemps 2027) — `tauri.conf.json` (`bundle.iOS.minimumSystemVersion`), `project.yml`, `project.pbxproj`. Pris en compte à partir de la prochaine soumission.
+- **Deployment target** : passé de 14.0 à 15.0 après la soumission 1.5.22 (avertissement Transporter 90068 : iOS 15 minimum obligatoire au printemps 2027) — `tauri.conf.json` (`bundle.iOS.minimumSystemVersion`), `project.yml`, `project.pbxproj`. Appliqué à partir de la 1.6.1.
+- **Échec de l'export (`xcodebuild` code 70) — contrat Apple non accepté** : `error: exportArchive Unable to process request - PLA Update available` = nouvelle version du contrat Apple Developer Program à accepter (developer.apple.com/account, plus la rubrique Business d'App Store Connect). Tant qu'il n'est pas accepté, Apple refuse toute signature côté serveur : l'archive réussit, seul l'export du `.ipa` échoue. Rencontré pour la 1.6.1.
+- **Certificat de distribution** : `No signing certificate "iOS Distribution" found` = le trousseau n'a qu'un certificat `Apple Development`. Vérifier avec `security find-identity -v -p codesigning` ; créer le certificat via Xcode → Réglages → Comptes → Gérer les certificats → + → Apple Distribution. Créé le 2026-12-06 sur ce Mac (équipe `9BF83RHWX9`).
 
 
